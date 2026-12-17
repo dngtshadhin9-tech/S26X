@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>S26X</title>
-<link rel="icon" href="https://yourimageshare.com/ib/68UCF7esXH">
+<link rel="icon" href="images/S26X.jpg">
 <style>
   :root{
     --text:#f5f5f7;
@@ -12,6 +12,11 @@
     --line:rgba(255,255,255,.12);
     --blood:#ff1a2e;
     --ease-out:cubic-bezier(.16,1,.3,1);
+  }
+  @property --angle{
+    syntax:'<angle>';
+    initial-value:0deg;
+    inherits:false;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{min-height:100%}
@@ -21,6 +26,62 @@
     -webkit-font-smoothing:antialiased;
   }
   body.locked{overflow:hidden}
+
+  /* =====================================================
+     CUSTOM CURSOR (desktop mouse only)
+  ===================================================== */
+  @media (hover:hover) and (pointer:fine){
+    html, body, a, button, input{cursor:none !important}
+  }
+  .cur{
+    position:fixed;left:0;top:0;pointer-events:none;
+    transform:translate(-50%,-50%);opacity:0;transition:opacity .3s;
+    border-radius:50%;
+  }
+  body.cursor-on .cur{opacity:1}
+  .cur-dot{
+    width:6px;height:6px;background:#fff;z-index:999;
+    box-shadow:0 0 10px var(--blood),0 0 20px var(--blood);
+  }
+  .cur-ring{
+    width:34px;height:34px;z-index:998;
+    border:1.5px solid var(--blood);
+    box-shadow:0 0 14px rgba(255,26,46,.6), inset 0 0 8px rgba(255,26,46,.25);
+    transition:width .25s var(--ease-out), height .25s var(--ease-out),
+               background .25s, opacity .3s, scale .15s;
+  }
+  .cur-ring.hover{width:54px;height:54px;background:rgba(255,26,46,.12)}
+  .cur-ring.press{scale:.75}
+  .cur-glow{
+    width:170px;height:170px;z-index:997;
+    background:radial-gradient(circle,rgba(255,26,46,.38),rgba(255,26,46,.08) 45%,transparent 68%);
+    transition:opacity .35s, width .3s, height .3s;
+    opacity:0;
+  }
+  body.cursor-on .cur-glow.active{opacity:1}
+  .cur-glow.moving{width:200px;height:200px}
+
+  .trail{
+    position:fixed;pointer-events:none;z-index:996;
+    width:8px;height:8px;border-radius:50%;
+    background:radial-gradient(circle,#fff 0%,var(--blood) 60%,transparent 100%);
+    transform:translate(-50%,-50%);
+    animation:trailFade .7s var(--ease-out) forwards;
+  }
+  @keyframes trailFade{
+    0%{opacity:.9;scale:1}
+    100%{opacity:0;scale:.2;translate:0 18px}
+  }
+  .click-ripple{
+    position:fixed;pointer-events:none;z-index:995;
+    width:20px;height:20px;border-radius:50%;
+    border:2px solid var(--blood);box-shadow:0 0 18px var(--blood);
+    transform:translate(-50%,-50%);
+    animation:rippleOut .6s var(--ease-out) forwards;
+  }
+  @keyframes rippleOut{
+    to{width:110px;height:110px;opacity:0}
+  }
 
   /* =====================================================
      GATE (OPEN screen)
@@ -39,6 +100,7 @@
   @keyframes flicker{
     0%,100%{opacity:.7} 20%{opacity:.4} 45%{opacity:.9} 70%{opacity:.5}
   }
+
   .gate-title{
     position:relative;
     font-family:"Impact","Arial Black",system-ui,sans-serif;font-weight:900;
@@ -46,6 +108,31 @@
     color:#fff;text-shadow:0 0 22px rgba(255,26,46,.6), 0 0 60px rgba(255,26,46,.3);
     animation:titleIn 1s var(--ease-out) both;
   }
+  .gate-title::before,
+  .gate-title::after{
+    content:attr(data-text);
+    position:absolute;left:0;top:0;width:100%;height:100%;
+    pointer-events:none;text-align:inherit;
+  }
+  .gate-title::before{
+    color:var(--blood);opacity:.85;
+    animation:glitchA 2.4s infinite steps(2);
+  }
+  .gate-title::after{
+    color:rgba(255,255,255,.55);opacity:.7;
+    animation:glitchB 2.4s infinite steps(2);
+  }
+  @keyframes glitchA{
+    0%,92%,100%{clip-path:inset(0 0 0 0);transform:translate(0)}
+    93%{clip-path:inset(20% 0 60% 0);transform:translate(-5px,0)}
+    96%{clip-path:inset(60% 0 10% 0);transform:translate(5px,0)}
+  }
+  @keyframes glitchB{
+    0%,92%,100%{clip-path:inset(0 0 0 0);transform:translate(0)}
+    94%{clip-path:inset(50% 0 20% 0);transform:translate(4px,0)}
+    97%{clip-path:inset(10% 0 70% 0);transform:translate(-4px,0)}
+  }
+
   @keyframes titleIn{
     0%{opacity:0;transform:scale(1.6);filter:blur(12px)}
     100%{opacity:1;transform:scale(1);filter:blur(0)}
@@ -88,7 +175,7 @@
   #dust{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 
   /* =====================================================
-     TOOLS BAR (PFP + name + mute)
+     TOOLS BAR (PFP + name + share)
   ===================================================== */
   .topbar{
     position:fixed;top:0;left:0;right:0;z-index:50;
@@ -110,17 +197,15 @@
     font-size:20px;letter-spacing:.18em;text-transform:uppercase;
     text-shadow:0 0 16px rgba(255,26,46,.4);
   }
-  .mute{
+  .share-btn{
     width:40px;height:40px;border-radius:50%;flex-shrink:0;cursor:pointer;
     display:grid;place-items:center;color:#fff;
     background:rgba(255,255,255,.06);border:1px solid var(--line);
     transition:border-color .3s, box-shadow .3s, transform .2s var(--ease-out);
   }
-  .mute:hover{border-color:var(--blood);box-shadow:0 0 18px rgba(255,26,46,.45)}
-  .mute:active{transform:scale(.92)}
-  .mute .cross{display:none}
-  .mute.muted .cross{display:inline}
-  .mute.muted .wave{display:none}
+  .share-btn svg{width:18px;height:18px}
+  .share-btn:hover{border-color:var(--blood);box-shadow:0 0 18px rgba(255,26,46,.45)}
+  .share-btn:active{transform:scale(.92)}
 
   /* =====================================================
      PAGE
@@ -134,13 +219,13 @@
   body.locked .stack{visibility:hidden}
   body.unlocked .stack{visibility:visible}
 
-  .reveal{opacity:0;transform:translateY(18px);animation:reveal .9s var(--ease-out) forwards}
+  .reveal{opacity:0;translate:0 18px;animation:reveal .9s var(--ease-out) forwards}
   body.locked .reveal{animation-play-state:paused}
   .reveal.d1{animation-delay:.1s}
   .reveal.d2{animation-delay:.22s}
   .reveal.d3{animation-delay:.34s}
   .reveal.d4{animation-delay:.46s}
-  @keyframes reveal{to{opacity:1;transform:none}}
+  @keyframes reveal{to{opacity:1;translate:0 0}}
 
   .brand{text-align:center;margin-top:12px}
   .brand-name{
@@ -157,18 +242,37 @@
   }
   .label::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(255,26,46,.5),transparent)}
 
+  /* ---- Card: animated gradient border + 3D tilt ---- */
   .glass{
+    position:relative;isolation:isolate;
     background:rgba(8,8,10,.6);border:1px solid var(--line);border-radius:22px;
     backdrop-filter:blur(20px) saturate(120%);-webkit-backdrop-filter:blur(20px) saturate(120%);
     box-shadow:0 24px 60px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.06);
     padding:10px;
+    transform-style:preserve-3d;
+    transition:transform .35s var(--ease-out);
+    will-change:transform;
   }
+  .glass::before{
+    content:"";position:absolute;inset:-1px;border-radius:inherit;
+    padding:1.5px;
+    background:conic-gradient(from var(--angle),
+      transparent 0deg, transparent 260deg,
+      var(--blood) 320deg, #fff 345deg, var(--blood) 360deg);
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;
+            mask-composite:exclude;
+    z-index:-1;pointer-events:none;
+    opacity:.85;
+    animation:spinBorder 4s linear infinite;
+  }
+  @keyframes spinBorder{to{--angle:360deg}}
 
   .social{
     position:relative;display:flex;align-items:center;gap:16px;
     padding:14px 16px;border-radius:16px;min-height:70px;
     color:var(--text);text-decoration:none;overflow:hidden;
-    transition:transform .3s var(--ease-out);
+    transition:transform .3s var(--ease-out), translate .6s var(--ease-out), opacity .6s ease;
   }
   .social + .social{margin-top:4px}
   .social::before{
@@ -178,6 +282,15 @@
   .social:hover::before,.social:focus-visible::before{opacity:1}
   .social:hover,.social:focus-visible{transform:translateX(4px);outline:none}
   .social:active{transform:scale(.98)}
+
+  .social.sr{opacity:0;translate:0 14px}
+  .social.sr.in{
+    opacity:1;translate:0 0;
+    transition:transform .3s var(--ease-out),
+               translate .6s var(--ease-out) calc(var(--i,0) * 120ms),
+               opacity .6s ease calc(var(--i,0) * 120ms);
+  }
+
   .logo{
     position:relative;width:46px;height:46px;border-radius:13px;flex-shrink:0;
     display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid var(--line);overflow:hidden;
@@ -221,6 +334,7 @@
     transform:translate(-50%,140px);background:#fff;color:#000;
     padding:12px 22px;border-radius:999px;font-weight:800;font-size:14px;z-index:60;
     box-shadow:0 0 30px rgba(255,26,46,.45);transition:transform .45s var(--ease-out);
+    white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis;
   }
   .toast.show{transform:translate(-50%,0)}
 
@@ -240,6 +354,66 @@
   @keyframes burstSpark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
 
   /* =====================================================
+     VOLUME MIXER (bottom-left) + VISUALIZER
+  ===================================================== */
+  .vol-mixer{
+    position:fixed;
+    left:max(16px,env(safe-area-inset-left));
+    bottom:max(18px,env(safe-area-inset-bottom));
+    z-index:55;
+    display:flex;align-items:center;gap:12px;
+    padding:10px 18px;border-radius:999px;
+    background:rgba(8,8,10,.7);border:1px solid var(--line);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    box-shadow:0 0 24px rgba(255,26,46,.35);
+    transform:translateX(-140%);
+    transition:transform .6s var(--ease-out);
+  }
+  body.unlocked .vol-mixer{transform:translateX(0)}
+  .vol-mixer > svg{width:18px;height:18px;color:#fff;flex-shrink:0}
+  .vol-mixer input[type=range]{
+    -webkit-appearance:none;appearance:none;width:120px;height:4px;border-radius:4px;
+    background:linear-gradient(90deg,var(--blood) var(--fill,60%),rgba(255,255,255,.2) var(--fill,60%));
+    outline:none;cursor:pointer;
+  }
+  .vol-mixer input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+    background:#fff;box-shadow:0 0 10px var(--blood);cursor:pointer;
+  }
+  .vol-mixer input[type=range]::-moz-range-thumb{
+    width:16px;height:16px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 10px var(--blood);
+  }
+  .vol-pct{font-size:11px;letter-spacing:.1em;color:var(--muted);min-width:34px;text-align:right}
+
+  .pick-btn{
+    width:30px;height:30px;border-radius:50%;flex-shrink:0;cursor:pointer;
+    border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;font-size:14px;
+    transition:border-color .3s, box-shadow .3s;
+  }
+  .pick-btn:hover{border-color:var(--blood);box-shadow:0 0 12px rgba(255,26,46,.45)}
+
+  /* Fake visualizer: CSS animation, Web Audio lagbe na (file:// e o kaj kore) */
+  .viz{display:flex;align-items:flex-end;gap:3px;height:18px;flex-shrink:0}
+  .viz span{
+    display:block;width:3px;height:18px;border-radius:2px;
+    background:linear-gradient(0deg,var(--blood),#fff);
+    transform-origin:bottom;transform:scaleY(.12);
+    box-shadow:0 0 6px rgba(255,26,46,.7);
+    animation:vizBar .9s ease-in-out infinite alternate;
+    animation-play-state:paused;
+  }
+  .viz span:nth-child(1){animation-duration:.62s;animation-delay:-.1s}
+  .viz span:nth-child(2){animation-duration:.48s;animation-delay:-.3s}
+  .viz span:nth-child(3){animation-duration:.78s;animation-delay:-.2s}
+  .viz span:nth-child(4){animation-duration:.55s;animation-delay:-.5s}
+  .viz span:nth-child(5){animation-duration:.7s;animation-delay:-.4s}
+  body.playing .viz span{animation-play-state:running}
+  @keyframes vizBar{
+    from{transform:scaleY(.12)}
+    to{transform:scaleY(1)}
+  }
+
+  /* =====================================================
      RESPONSIVE
   ===================================================== */
   @media (min-width:700px){
@@ -251,18 +425,34 @@
     .txt-sub{display:none}
     .uid-row{flex-direction:column;align-items:stretch;text-align:center}
     .copy{width:100%}
+    .vol-mixer{padding:10px 14px;gap:9px}
+    .vol-mixer input[type=range]{width:80px}
+    .viz{display:none}
   }
   @media (hover:none){
     .social:hover{transform:none}
+    .glass:hover{transform:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .glass::before,.gate-title::before,.gate-title::after{animation:none}
+    .social.sr,.social.sr.in{opacity:1;translate:0 0;transition:none}
+    .trail,.click-ripple{display:none}
+    .glass{transition:none}
+    .viz span{animation:none}
   }
 </style>
 </head>
 <body class="locked">
 
+<!-- ================= CUSTOM CURSOR ================= -->
+<div class="cur cur-glow" id="curGlow"></div>
+<div class="cur cur-ring" id="curRing"></div>
+<div class="cur cur-dot" id="curDot"></div>
+
 <!-- ================= GATE (OPEN) ================= -->
 <div id="gate">
   <div class="gate-bg"></div>
-  <div class="gate-title">S26X</div>
+  <div class="gate-title" data-text="S26X">S26X</div>
   <div class="gate-sub">Creator · Gamer</div>
   <button class="open-btn" id="openBtn">Open</button>
 </div>
@@ -270,25 +460,25 @@
 <!-- ================= TOOLS BAR ================= -->
 <header class="topbar">
   <div class="tb-left">
-    <img class="tb-pfp" src="https://yourimageshare.com/ib/68UCF7esXH" alt="S26X">
+    <img class="tb-pfp" src="images/S26X.jpg" alt="S26X">
     <span class="tb-name">S26X</span>
   </div>
-  <button class="mute" id="muteBtn" aria-label="Mute">
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M11 5L6 9H2v6h4l5 4V5z"/>
-      <path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7"/>
-      <path class="wave" d="M18.5 5.5a9 9 0 0 1 0 13"/>
-      <path class="cross" d="M22 9l-6 6M16 9l6 6"/>
+  <button class="share-btn" id="shareBtn" aria-label="Share">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+      <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>
     </svg>
   </button>
 </header>
 
-<!-- ================= BACKGROUND MUSIC ================= -->
+<!-- ================= BACKGROUND MUSIC =================
+     Music file ei folder e thakle "aura.m4a" ney, na thakle ♪ diye file select korun -->
 <audio id="bgm" src="aura.m4a" loop preload="auto"></audio>
+<input type="file" id="musicPick" accept="audio/*" hidden>
 
 <!-- ================= BACKGROUND ================= -->
 <div class="bg">
-  <div class="bg-pfp"><img src="https://yourimageshare.com/ib/68UCF7esXH" alt=""></div>
+  <div class="bg-pfp"><img src="images/S26X.jpg" alt=""></div>
   <div class="vignette"></div>
 </div>
 <canvas id="dust"></canvas>
@@ -303,26 +493,26 @@
     </header>
 
     <div class="label reveal d2">Connect</div>
-    <section class="glass reveal d2">
-      <a class="social" href="https://discord.gg/9zXuPM4zTz" target="_blank" rel="noopener">
-        <div class="logo"><img src="https://imgs.search.brave.com/VgYCeN2T1QDJXCv8UV8qIChU1zJkjFpOlOuQXqDymrw/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9wbmdp/bWcuY29tL3VwbG9h/ZHMvZGlzY29yZC9k/aXNjb3JkX1BORzcu/cG5n" alt="Discord"></div>
+    <section class="glass reveal d2 tilt">
+      <a class="social" href="https://discord.gg/9zXuPM4zTz" target="_blank" rel="noopener" style="--i:0">
+        <div class="logo"><img src="images/dc.webp" alt="Discord"></div>
         <div class="txt"><div class="txt-title">Discord</div><div class="txt-sub">Join the community</div></div>
         <div class="arrow">›</div>
       </a>
-      <a class="social" href="https://www.youtube.com/@S26X-org" target="_blank" rel="noopener">
-        <div class="logo"><img src="https://imgs.search.brave.com/Rg3nyMSLJXs_yTRWIKM908auzRu9xBq4552i1Ft9ivA/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly91eHdp/bmcuY29tL3dwLWNv/bnRlbnQvdGhlbWVz/L3V4d2luZy9kb3du/bG9hZC9icmFuZHMt/YW5kLXNvY2lhbC1t/ZWRpYS95b3V0dWJl/LWNvbG9yLWljb24u/c3Zn" alt="YouTube"></div>
+      <a class="social" href="https://www.youtube.com/@S26X-org" target="_blank" rel="noopener" style="--i:1">
+        <div class="logo"><img src="images/yt.webp" alt="YouTube"></div>
         <div class="txt"><div class="txt-title">YouTube</div><div class="txt-sub">Watch the latest videos</div></div>
         <div class="arrow">›</div>
       </a>
-      <a class="social" href="https://www.tiktok.com/@s26x_org" target="_blank" rel="noopener">
-        <div class="logo"><img src="https://imgs.search.brave.com/nGzLTyq5MvBoNQMnGF2nJqnZxMvuOiop6Y8f7YpATrM/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9zdGF0/aWMudmVjdGVlenku/Y29tL3N5c3RlbS9y/ZXNvdXJjZXMvdGh1/bWJuYWlscy8wMjMv/OTg2LzU2MS9zbWFs/bC90aWt0b2stbG9n/by10aWt0b2stbG9n/by10cmFuc3BhcmVu/dC10aWt0b2staWNv/bi10cmFuc3BhcmVu/dC1mcmVlLWZyZWUt/cG5nLnBuZw" alt="TikTok"></div>
+      <a class="social" href="https://www.tiktok.com/@s26x_org" target="_blank" rel="noopener" style="--i:2">
+        <div class="logo"><img src="images/tt.webp" alt="TikTok"></div>
         <div class="txt"><div class="txt-title">TikTok</div><div class="txt-sub">Short clips &amp; updates</div></div>
         <div class="arrow">›</div>
       </a>
     </section>
 
     <div class="label reveal d3">Game ID</div>
-    <section class="glass uid reveal d3">
+    <section class="glass uid reveal d3 tilt">
       <div class="uid-top">
         <span class="uid-title">Free Fire UID</span>
         <span class="uid-tag">Official</span>
@@ -339,56 +529,269 @@
 
 <div class="toast" id="toast">UID copied ✓</div>
 
+<!-- ================= VOLUME MIXER + VISUALIZER ================= -->
+<div class="vol-mixer" id="volMixer">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+  </svg>
+  <input type="range" id="volSlider" min="0" max="100" value="60" aria-label="Music volume">
+  <span class="vol-pct" id="volPct">60%</span>
+  <div class="viz" id="viz" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <button class="pick-btn" id="pickBtn" title="Music file select" aria-label="Music file select">♪</button>
+</div>
+
 <script>
 const bgm = document.getElementById("bgm");
-const muteBtn = document.getElementById("muteBtn");
 const openBtn = document.getElementById("openBtn");
 const gate = document.getElementById("gate");
-bgm.volume = 0.6;
+const volSlider = document.getElementById("volSlider");
+const volPct = document.getElementById("volPct");
+const toast = document.getElementById("toast");
 
-/* ================= MUTE ================= */
-let muted = false;
-function setMuted(m){
-  muted = m;
-  bgm.muted = m;
-  muteBtn.classList.toggle("muted", m);
-  muteBtn.setAttribute("aria-label", m ? "Unmute" : "Mute");
-  if (m && "speechSynthesis" in window) speechSynthesis.cancel();
+/* ================= TOAST ================= */
+function showToast(msg){
+  toast.textContent = msg;
+  toast.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toast.classList.remove("show"), 2000);
 }
-muteBtn.addEventListener("click", e => {
-  e.stopPropagation();
-  setMuted(!muted);
+
+/* ================= HAPTIC ================= */
+function haptic(ms = 10){
+  if (navigator.vibrate) navigator.vibrate(ms);
+}
+
+/* ================= VOLUME ================= */
+function setVolume(v){
+  bgm.volume = v / 100;
+  volPct.textContent = v + "%";
+  volSlider.style.setProperty("--fill", v + "%");
+}
+volSlider.addEventListener("input", e => setVolume(+e.target.value));
+setVolume(+volSlider.value);
+
+/* ================= PLAYING STATE (visualizer on/off) ================= */
+bgm.addEventListener("play",  () => document.body.classList.add("playing"));
+bgm.addEventListener("pause", () => document.body.classList.remove("playing"));
+bgm.addEventListener("ended", () => document.body.classList.remove("playing"));
+
+/* ================= MUSIC FILE ================= */
+bgm.addEventListener("error", () => {
+  showToast("Music file pawa jay ni, ♪ diye file select korun");
+});
+
+document.getElementById("pickBtn").addEventListener("click", () => {
+  document.getElementById("musicPick").click();
+});
+
+document.getElementById("musicPick").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  bgm.src = URL.createObjectURL(file);
+  try {
+    await bgm.play();
+    showToast("Music chalu hocche ♪");
+  } catch {
+    showToast("Ei file play kora jacche na");
+  }
+});
+
+/* ================= TICK SOUND (alada context, music er sathe connected na) ================= */
+const AC = window.AudioContext || window.webkitAudioContext;
+let tickCtx = null;
+function tick(){
+  if (!AC) return;
+  try {
+    if (!tickCtx) tickCtx = new AC();
+    if (tickCtx.state === "suspended") tickCtx.resume();
+    const t = tickCtx.currentTime;
+    const o = tickCtx.createOscillator();
+    const g = tickCtx.createGain();
+    o.type = "square";
+    o.frequency.setValueAtTime(1800, t);
+    o.frequency.exponentialRampToValueAtTime(900, t + 0.04);
+    g.gain.setValueAtTime(0.07, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    o.connect(g); g.connect(tickCtx.destination);
+    o.start(t); o.stop(t + 0.06);
+  } catch {}
+}
+document.addEventListener("click", e => {
+  if (e.target.closest(".social, .copy, .open-btn, .share-btn")) tick();
 });
 
 /* ================= VOICE ================= */
 function speakVoice(){
-  if (muted || !("speechSynthesis" in window)) return;
+  if (!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance("S26X");
   u.lang = "en-US";
   u.rate = 0.85;
   u.pitch = 0.7;
   u.volume = 1;
-  window._s26Voice = u; // keep reference so it isn't garbage-collected
+  window._s26Voice = u;
   speechSynthesis.speak(u);
 }
 
+/* ================= SHARE ================= */
+document.getElementById("shareBtn").addEventListener("click", async () => {
+  haptic(12);
+  const data = { title: "S26X", text: "S26X · Creator · Gamer", url: location.href };
+  try {
+    if (navigator.share) {
+      await navigator.share(data);
+    } else {
+      await copyText(location.href);
+      showToast("Link copied ✓");
+    }
+  } catch {
+    // user cancelled the share sheet
+  }
+});
+
+/* ================= COPY HELPER (file:// e o kaj kore) ================= */
+async function copyText(text){
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+  }
+}
+
+/* ================= SCROLL REVEAL ================= */
+function initSocialReveal(){
+  const items = document.querySelectorAll(".social");
+  items.forEach(el => el.classList.add("sr"));
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting){
+        en.target.classList.add("in");
+        io.unobserve(en.target);
+      }
+    });
+  }, { threshold: 0.2 });
+  items.forEach(el => io.observe(el));
+}
+
 /* ================= OPEN ================= */
-function openSite(){
-  // Runs inside the click, so the browser allows audio to play
-  bgm.play().catch(() => {});
+async function openSite(){
+  haptic(20);
+  try {
+    await bgm.play();
+  } catch {
+    showToast("Music chalu hocche na, ♪ diye file select korun");
+  }
+  tick();
   speakVoice();
 
   gate.classList.add("gone");
   document.body.classList.remove("locked");
   document.body.classList.add("unlocked");
   setTimeout(() => gate.style.display = "none", 900);
+  initSocialReveal();
 }
 openBtn.addEventListener("click", openSite);
 
+/* ================= HAPTIC on social links ================= */
+document.querySelectorAll(".social").forEach(a =>
+  a.addEventListener("click", () => haptic(12))
+);
+
+/* ================= 3D TILT CARDS ================= */
+(() => {
+  if (!matchMedia("(hover:hover) and (pointer:fine)").matches) return;
+  document.querySelectorAll(".tilt").forEach(card => {
+    card.addEventListener("mousemove", e => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      card.style.transform =
+        `perspective(900px) rotateX(${(-y * 8).toFixed(2)}deg) rotateY(${(x * 10).toFixed(2)}deg) scale(1.01)`;
+    });
+    card.addEventListener("mouseleave", () => {
+      card.style.transform = "";
+    });
+  });
+})();
+
+/* ================= CUSTOM CURSOR ================= */
+(() => {
+  const isFine = matchMedia("(hover:hover) and (pointer:fine)").matches;
+  if (!isFine) return;
+
+  const dot  = document.getElementById("curDot");
+  const ring = document.getElementById("curRing");
+  const glow = document.getElementById("curGlow");
+  let mx = -100, my = -100, rx = -100, ry = -100;
+  let idle, lastTrail = 0;
+
+  document.body.classList.add("cursor-on");
+
+  addEventListener("mousemove", e => {
+    mx = e.clientX; my = e.clientY;
+    dot.style.left = mx + "px";
+    dot.style.top  = my + "px";
+
+    glow.style.left = mx + "px";
+    glow.style.top  = my + "px";
+    glow.classList.add("active", "moving");
+    clearTimeout(idle);
+    idle = setTimeout(() => glow.classList.remove("moving"), 140);
+
+    const now = performance.now();
+    if (now - lastTrail > 35){
+      lastTrail = now;
+      spawnTrail(mx, my);
+    }
+  }, { passive: true });
+
+  function spawnTrail(x, y){
+    const t = document.createElement("div");
+    t.className = "trail";
+    t.style.left = x + "px";
+    t.style.top  = y + "px";
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 700);
+  }
+
+  (function follow(){
+    rx += (mx - rx) * 0.18;
+    ry += (my - ry) * 0.18;
+    ring.style.left = rx + "px";
+    ring.style.top  = ry + "px";
+    requestAnimationFrame(follow);
+  })();
+
+  document.addEventListener("pointerover", e => {
+    if (e.target.closest("a, button, input, .copy, .open-btn")) ring.classList.add("hover");
+  });
+  document.addEventListener("pointerout", e => {
+    if (e.target.closest("a, button, input, .copy, .open-btn")) ring.classList.remove("hover");
+  });
+
+  addEventListener("pointerdown", e => {
+    ring.classList.add("press");
+    setTimeout(() => ring.classList.remove("press"), 150);
+
+    const r = document.createElement("div");
+    r.className = "click-ripple";
+    r.style.left = e.clientX + "px";
+    r.style.top  = e.clientY + "px";
+    document.body.appendChild(r);
+    setTimeout(() => r.remove(), 650);
+  }, { passive: true });
+
+  document.addEventListener("mouseleave", () => document.body.classList.remove("cursor-on"));
+  document.addEventListener("mouseenter", () => document.body.classList.add("cursor-on"));
+})();
+
 /* ================= CLICK BURST ================= */
 addEventListener("pointerdown", e => {
-  if (e.target.closest("#muteBtn") || gate.classList.contains("gone") === false) return;
+  if (gate.classList.contains("gone") === false) return;
   const wrap = document.createElement("div");
   wrap.className = "burst";
   wrap.style.left = e.clientX + "px";
@@ -453,19 +856,14 @@ addEventListener("pointerdown", e => {
 /* ================= COPY UID ================= */
 (() => {
   const btn = document.getElementById("copyBtn");
-  const toast = document.getElementById("toast");
   let timer;
   btn.addEventListener("click", async () => {
-    const text = btn.dataset.copy;
-    try { await navigator.clipboard.writeText(text); }
-    catch {
-      const ta = document.createElement("textarea");
-      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
-      document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
-    }
+    haptic(15);
+    await copyText(btn.dataset.copy);
     const original = btn.textContent;
     btn.textContent = "Copied ✓";
     btn.classList.add("done");
+    toast.textContent = "UID copied ✓";
     toast.classList.add("show");
     clearTimeout(timer);
     timer = setTimeout(() => {
