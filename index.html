@@ -31,56 +31,7 @@
      CUSTOM CURSOR (desktop mouse only)
   ===================================================== */
   @media (hover:hover) and (pointer:fine){
-    html, body, a, button, input{cursor:none !important}
-  }
-  .cur{
-    position:fixed;left:0;top:0;pointer-events:none;
-    transform:translate(-50%,-50%);opacity:0;transition:opacity .3s;
-    border-radius:50%;
-  }
-  body.cursor-on .cur{opacity:1}
-  .cur-dot{
-    width:6px;height:6px;background:#fff;z-index:999;
-    box-shadow:0 0 10px var(--blood),0 0 20px var(--blood);
-  }
-  .cur-ring{
-    width:34px;height:34px;z-index:998;
-    border:1.5px solid var(--blood);
-    box-shadow:0 0 14px rgba(255,26,46,.6), inset 0 0 8px rgba(255,26,46,.25);
-    transition:width .25s var(--ease-out), height .25s var(--ease-out),
-               background .25s, opacity .3s, scale .15s;
-  }
-  .cur-ring.hover{width:54px;height:54px;background:rgba(255,26,46,.12)}
-  .cur-ring.press{scale:.75}
-  .cur-glow{
-    width:170px;height:170px;z-index:997;
-    background:radial-gradient(circle,rgba(255,26,46,.38),rgba(255,26,46,.08) 45%,transparent 68%);
-    transition:opacity .35s, width .3s, height .3s;
-    opacity:0;
-  }
-  body.cursor-on .cur-glow.active{opacity:1}
-  .cur-glow.moving{width:200px;height:200px}
-
-  .trail{
-    position:fixed;pointer-events:none;z-index:996;
-    width:8px;height:8px;border-radius:50%;
-    background:radial-gradient(circle,#fff 0%,var(--blood) 60%,transparent 100%);
-    transform:translate(-50%,-50%);
-    animation:trailFade .7s var(--ease-out) forwards;
-  }
-  @keyframes trailFade{
-    0%{opacity:.9;scale:1}
-    100%{opacity:0;scale:.2;translate:0 18px}
-  }
-  .click-ripple{
-    position:fixed;pointer-events:none;z-index:995;
-    width:20px;height:20px;border-radius:50%;
-    border:2px solid var(--blood);box-shadow:0 0 18px var(--blood);
-    transform:translate(-50%,-50%);
-    animation:rippleOut .6s var(--ease-out) forwards;
-  }
-  @keyframes rippleOut{
-    to{width:110px;height:110px;opacity:0}
+    html, body, a, button, input{cursor:url("curs1212.cur"), auto !important}
   }
 
   /* =====================================================
@@ -474,7 +425,6 @@
   @media (prefers-reduced-motion:reduce){
     .glass::before,.gate-title::before,.gate-title::after{animation:none}
     .social.sr,.social.sr.in{opacity:1;translate:0 0;transition:none}
-    .trail,.click-ripple{display:none}
     .glass{transition:none}
     .viz span{animation:none}
   }
@@ -548,9 +498,6 @@
 <body class="locked">
 
 <!-- ================= CUSTOM CURSOR ================= -->
-<div class="cur cur-glow" id="curGlow"></div>
-<div class="cur cur-ring" id="curRing"></div>
-<div class="cur cur-dot" id="curDot"></div>
 
 <!-- ================= GATE (OPEN) ================= -->
 <div id="gate">
@@ -628,7 +575,7 @@
       </div>
     </section>
 
-    <a class="goat reveal d4" href="https://arolinks.com/XK8A" target="_blank" rel="noopener">
+    <a class="goat reveal d4" href="https://discord.gg/9zXuPM4zTz" target="_blank" rel="noopener">
       <span class="goat-badge">GOAT LVL</span>
       <span class="goat-title">S26X SENSI</span>
       <span class="goat-sub">Pro-level sensitivity settings. Try it once and feel the difference.</span>
@@ -828,77 +775,6 @@ document.querySelectorAll(".social").forEach(a =>
       card.style.transform = "";
     });
   });
-})();
-
-/* ================= CUSTOM CURSOR ================= */
-(() => {
-  const isFine = matchMedia("(hover:hover) and (pointer:fine)").matches;
-  if (!isFine) return;
-
-  const dot  = document.getElementById("curDot");
-  const ring = document.getElementById("curRing");
-  const glow = document.getElementById("curGlow");
-  let mx = -100, my = -100, rx = -100, ry = -100;
-  let idle, lastTrail = 0;
-
-  document.body.classList.add("cursor-on");
-
-  addEventListener("mousemove", e => {
-    mx = e.clientX; my = e.clientY;
-    dot.style.left = mx + "px";
-    dot.style.top  = my + "px";
-
-    glow.style.left = mx + "px";
-    glow.style.top  = my + "px";
-    glow.classList.add("active", "moving");
-    clearTimeout(idle);
-    idle = setTimeout(() => glow.classList.remove("moving"), 140);
-
-    const now = performance.now();
-    if (now - lastTrail > 35){
-      lastTrail = now;
-      spawnTrail(mx, my);
-    }
-  }, { passive: true });
-
-  function spawnTrail(x, y){
-    const t = document.createElement("div");
-    t.className = "trail";
-    t.style.left = x + "px";
-    t.style.top  = y + "px";
-    document.body.appendChild(t);
-    setTimeout(() => t.remove(), 700);
-  }
-
-  (function follow(){
-    rx += (mx - rx) * 0.18;
-    ry += (my - ry) * 0.18;
-    ring.style.left = rx + "px";
-    ring.style.top  = ry + "px";
-    requestAnimationFrame(follow);
-  })();
-
-  document.addEventListener("pointerover", e => {
-    if (e.target.closest("a, button, input, .copy, .open-btn")) ring.classList.add("hover");
-  });
-  document.addEventListener("pointerout", e => {
-    if (e.target.closest("a, button, input, .copy, .open-btn")) ring.classList.remove("hover");
-  });
-
-  addEventListener("pointerdown", e => {
-    ring.classList.add("press");
-    setTimeout(() => ring.classList.remove("press"), 150);
-
-    const r = document.createElement("div");
-    r.className = "click-ripple";
-    r.style.left = e.clientX + "px";
-    r.style.top  = e.clientY + "px";
-    document.body.appendChild(r);
-    setTimeout(() => r.remove(), 650);
-  }, { passive: true });
-
-  document.addEventListener("mouseleave", () => document.body.classList.remove("cursor-on"));
-  document.addEventListener("mouseenter", () => document.body.classList.add("cursor-on"));
 })();
 
 /* ================= CLICK BURST ================= */
