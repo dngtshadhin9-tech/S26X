@@ -563,18 +563,6 @@
       </a>
     </section>
 
-    <div class="label reveal d3">Game ID</div>
-    <section class="glass uid reveal d3 tilt">
-      <div class="uid-top">
-        <span class="uid-title">Free Fire UID</span>
-        <span class="uid-tag">Official</span>
-      </div>
-      <div class="uid-row">
-        <span class="uid-value">1330297906</span>
-        <button class="copy" id="copyBtn" data-copy="1330297906">Copy UID</button>
-      </div>
-    </section>
-
     <a class="goat reveal d4" href="https://discord.gg/9zXuPM4zTz" target="_blank" rel="noopener">
       <span class="goat-badge">GOAT LVL</span>
       <span class="goat-title">S26X SENSI</span>
@@ -841,26 +829,6 @@ addEventListener("pointerdown", e => {
   resize();
 })();
 
-/* ================= COPY UID ================= */
-(() => {
-  const btn = document.getElementById("copyBtn");
-  let timer;
-  btn.addEventListener("click", async () => {
-    haptic(15);
-    await copyText(btn.dataset.copy);
-    const original = btn.textContent;
-    btn.textContent = "Copied ✓";
-    btn.classList.add("done");
-    toast.textContent = "UID copied ✓";
-    toast.classList.add("show");
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      btn.textContent = original;
-      btn.classList.remove("done");
-      toast.classList.remove("show");
-    }, 1600);
-  });
-})();
 </script>
 </body>
 </html>
